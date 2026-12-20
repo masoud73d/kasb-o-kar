@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.app{di
   }
   .brand, .nav-label, .side-foot { display:none !important; }
   .nav {
-    display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+    display:grid; grid-template-columns:repeat(7,minmax(0,1fr));
     gap:2px; overflow:visible; width:100%;
   }
   .nav button {
@@ -158,6 +158,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.app{di
   <button class="active" data-page="dashboard"><span class="ico">▦</span><span>داشبورد</span></button>
   <button data-page="orders"><span class="ico">▤</span><span>سفارش و خدمات</span></button>
   <button data-page="invoices"><span class="ico">▧</span><span>فاکتورساز</span></button>
+  <button data-page="finance"><span class="ico">🧮</span><span>ماشین‌حساب</span></button>
   <button data-page="accounts"><span class="ico">◫</span><span>حسابداری</span></button>
   <button data-page="reports"><span class="ico">▥</span><span>گزارش‌ها</span></button>
   <button data-page="archive"><span class="ico">▣</span><span>بایگانی اطلاعات</span></button>
@@ -205,6 +206,38 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.app{di
   <div class="stats"><div class="stat"><div class="stat-head">کل درآمد</div><strong id="repIncome">۰</strong></div><div class="stat"><div class="stat-head">کل هزینه</div><strong id="repExpense">۰</strong></div><div class="stat"><div class="stat-head">سود / زیان</div><strong id="repProfit">۰</strong></div><div class="stat"><div class="stat-head">تعداد تراکنش</div><strong id="repCount">۰</strong></div></div>
   <div class="panel"><div class="panel-title"><h3>مقایسه ماهانه درآمد و هزینه</h3><span class="muted">بر اساس تاریخ ثبت</span></div><div id="reportChart" class="barwrap"></div></div>
   <div class="panel"><div class="panel-title"><h3>جمع‌بندی دسته‌بندی هزینه‌ها</h3></div><div class="table-wrap"><table><thead><tr><th>دسته‌بندی</th><th>مجموع هزینه</th></tr></thead><tbody id="categoryReport"></tbody></table></div></div>
+ </section>
+ <section class="page" id="finance">
+  <div class="section-head"><div><h2>ماشین‌حساب مالی</h2><p>محاسبه تقریبی اقساط وام و سود سپرده بانکی</p></div></div>
+  <div class="grid2">
+   <div class="panel">
+    <div class="panel-title"><h3>🏦 محاسبه اقساط وام</h3><span class="pill">اقساط مساوی ماهانه</span></div>
+    <div class="formgrid">
+     <div class="field full"><label>مبلغ وام (${data.settings.currency})</label><input id="loanPrincipal" type="number" min="0" step="100000" inputmode="decimal" placeholder="مثلاً ۵۰۰۰۰۰۰۰۰" oninput="calcFinance()"></div>
+     <div class="field"><label>نرخ سود سالانه (%)</label><input id="loanRate" type="number" min="0" max="100" step=".1" inputmode="decimal" placeholder="مثلاً ۲۳" oninput="calcFinance()"></div>
+     <div class="field"><label>مدت بازپرداخت (ماه)</label><input id="loanMonths" type="number" min="1" max="600" step="1" inputmode="numeric" placeholder="مثلاً ۳۶" oninput="calcFinance()"></div>
+    </div>
+    <div class="panel" style="background:var(--bg);box-shadow:none;margin:8px 0 0">
+     <div class="muted">مبلغ هر قسط</div><strong id="loanInstallment" style="display:block;font-size:23px;margin:5px 0">—</strong>
+     <div class="formgrid" style="margin-top:12px"><div><div class="muted">مجموع بازپرداخت</div><b id="loanTotal">—</b></div><div><div class="muted">کل سود وام</div><b id="loanInterest">—</b></div></div>
+    </div>
+    <p class="footnote">محاسبه بر اساس نرخ ماهانه (نرخ سالانه تقسیم بر ۱۲) و روش اقساط ثابت با مانده کاهشی انجام می‌شود. کارمزد، بیمه و هزینه‌های جانبی لحاظ نشده‌اند.</p>
+   </div>
+   <div class="panel">
+    <div class="panel-title"><h3>💰 محاسبه سود سپرده</h3><span class="pill">سود سالانه</span></div>
+    <div class="formgrid">
+     <div class="field full"><label>مبلغ سپرده (${data.settings.currency})</label><input id="depositPrincipal" type="number" min="0" step="100000" inputmode="decimal" placeholder="مثلاً ۱۰۰۰۰۰۰۰۰" oninput="calcFinance()"></div>
+     <div class="field"><label>نرخ سود سالانه (%)</label><input id="depositRate" type="number" min="0" max="100" step=".1" inputmode="decimal" placeholder="مثلاً ۲۰" oninput="calcFinance()"></div>
+     <div class="field"><label>مدت سپرده (ماه)</label><input id="depositMonths" type="number" min="1" max="600" step="1" inputmode="numeric" placeholder="مثلاً ۱۲" oninput="calcFinance()"></div>
+     <div class="field full"><label>روش محاسبه</label><select id="depositMethod" onchange="calcFinance()"><option value="simple">دریافت سود ماهانه (بدون افزودن سود به اصل سپرده)</option><option value="compound">سود مرکب ماهانه (افزودن سود به سپرده)</option></select></div>
+    </div>
+    <div class="panel" style="background:var(--bg);box-shadow:none;margin:8px 0 0">
+     <div class="muted" id="depositMonthlyLabel">سود ماهانه</div><strong id="depositMonthly" style="display:block;font-size:23px;margin:5px 0">—</strong>
+     <div class="formgrid" style="margin-top:12px"><div><div class="muted">مجموع سود دوره</div><b id="depositInterest">—</b></div><div><div class="muted">اصل سپرده + سود</div><b id="depositTotal">—</b></div></div>
+    </div>
+    <p class="footnote">در روش سود ماهانه، سود هر ماه بر اساس اصل سپرده محاسبه می‌شود. در روش مرکب، سود هر ماه به اصل اضافه می‌شود. نرخ و شرایط واقعی بانک ممکن است متفاوت باشد.</p>
+   </div>
+  </div>
  </section>
  <section class="page" id="archive">
   <div class="section-head"><div><h2>بایگانی اطلاعات</h2><p>همه سفارش‌ها، فاکتورها و تراکنش‌های ذخیره‌شده در یکجا</p></div><button class="btn" onclick="printArchive()">چاپ / ذخیره PDF</button></div>
@@ -259,8 +292,17 @@ function mergeState(x){if(!x)return;data={...data,...x,orders:Array.isArray(x.or
 async function load(){try{const x=JSON.parse(localStorage.getItem(KEY));mergeState(x)}catch(e){}try{const saved=await readIndexedState();if(saved&&saved.payload&&saved.updatedAt>Number(localStorage.getItem(KEY+'_time')||0)){mergeState(saved.payload);try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY+'_time',String(saved.updatedAt))}catch(e){}}}catch(e){console.warn('IndexedDB read:',e)} }
 function save(){const snapshot=JSON.stringify(data);let localOK=true;try{localStorage.setItem(KEY,snapshot);localStorage.setItem(KEY+'_time',String(Date.now()))}catch(e){localOK=false;console.error('Local save failed',e)}writeIndexedState().then(()=>{const el=$('storageStatus');if(el)el.textContent='ذخیره شد · روی دستگاه';}).catch(e=>{const el=$('storageStatus');if(el)el.textContent='خطا در ذخیره‌سازی؛ فوراً پشتیبان بگیر';console.error('IndexedDB save failed',e)});refresh();const el=$('storageStatus');if(el)el.textContent=localOK?'در حال ذخیره روی دستگاه…':'در حال ذخیره در پایگاه داده محلی…'}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));$('pageTitle').textContent=({dashboard:'داشبورد',orders:'مدیریت سفارش و خدمات',invoices:'فاکتورساز هوشمند',accounts:'حسابداری',reports:'گزارش‌های مالی',archive:'بایگانی اطلاعات',settings:'تنظیمات و پشتیبان‌گیری'})[id];if(id==='invoices')renderInvoices();if(id==='reports')renderReports();if(id==='accounts')renderTransactions();if(id==='archive')renderArchive()}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));$('pageTitle').textContent=({dashboard:'داشبورد',orders:'مدیریت سفارش و خدمات',invoices:'فاکتورساز هوشمند',accounts:'حسابداری',reports:'گزارش‌های مالی',finance:'ماشین‌حساب مالی',archive:'بایگانی اطلاعات',settings:'تنظیمات و پشتیبان‌گیری'})[id];if(id==='invoices')renderInvoices();if(id==='reports')renderReports();if(id==='accounts')renderTransactions();if(id==='archive')renderArchive()}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function calcFinance(){
+ const p=Math.max(0,Number($('loanPrincipal').value)||0),annual=Math.max(0,Number($('loanRate').value)||0),n=Math.floor(Number($('loanMonths').value)||0);
+ if(p>0&&n>0){const r=annual/1200,factor=r===0?1:Math.pow(1+r,n),installment=r===0?p/n:p*(r*factor)/(factor-1),total=installment*n;$('loanInstallment').textContent=money(installment)+' '+data.settings.currency;$('loanTotal').textContent=money(total)+' '+data.settings.currency;$('loanInterest').textContent=money(Math.max(0,total-p))+' '+data.settings.currency}
+ else{$('loanInstallment').textContent='—';$('loanTotal').textContent='—';$('loanInterest').textContent='—'}
+ const dp=Math.max(0,Number($('depositPrincipal').value)||0),dr=Math.max(0,Number($('depositRate').value)||0),dm=Math.floor(Number($('depositMonths').value)||0),method=$('depositMethod').value;
+ if(dp>0&&dm>0){const mr=dr/1200,monthly=dp*mr;let interest=0,total=dp;if(method==='compound'){total=dp*Math.pow(1+mr,dm);interest=total-dp;$('depositMonthlyLabel').textContent='سود ماه اول'}else{interest=monthly*dm;total=dp+interest;$('depositMonthlyLabel').textContent='سود ماهانه'}$('depositMonthly').textContent=money(monthly)+' '+data.settings.currency;$('depositInterest').textContent=money(interest)+' '+data.settings.currency;$('depositTotal').textContent=money(total)+' '+data.settings.currency}
+ else{$('depositMonthlyLabel').textContent='سود ماهانه';$('depositMonthly').textContent='—';$('depositInterest').textContent='—';$('depositTotal').textContent='—'}
+}
+
 function openModal(id){$(id).classList.add('show')}function closeModal(id){$(id).classList.remove('show')}
 function statusClass(s){return s==='تحویل‌شده'?'done':s==='آماده تحویل'?'done':s==='در حال انجام'?'wait':s==='لغوشده'?'cancel':''}
 function openOrder(id){$('orderForm').reset();$('orderId').value='';setJDate('oDate',today());$('oDue').value='';$('oParts').value=0;$('oLabor').value=0;$('orderModalTitle').textContent='ثبت سفارش جدید';if(id){const o=data.orders.find(x=>x.id===id);if(!o)return;$('orderModalTitle').textContent='ویرایش سفارش';$('orderId').value=o.id;$('oCustomer').value=o.customer;$('oPhone').value=o.phone||'';$('oAddress').value=o.address||'';$('oDescription').value=o.description;$('oParts').value=o.parts;$('oLabor').value=o.labor;setJDate('oDate',o.date);setJDate('oDue',o.due||'');$('oStatus').value=o.status;$('oNote').value=o.note||''}openModal('orderModal')}
