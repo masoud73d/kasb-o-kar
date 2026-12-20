@@ -147,6 +147,26 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.app{di
 
 .jalali-date{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
 .side-foot{line-height:1.9}.side-foot span{color:#8fc9ff;font-size:10px}.filters{flex-wrap:wrap}
+
+/* Dedicated mobile navigation dropdown */
+.mobile-menu-toggle{display:none}
+@media(max-width:700px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .sidebar{height:auto;min-height:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));border-top:1px solid rgba(139,160,199,.22);box-shadow:0 -12px 35px rgba(8,16,31,.22)}
+ .mobile-menu-toggle{display:flex;width:100%;height:48px;align-items:center;justify-content:center;gap:11px;border:1px solid rgba(171,190,224,.2);border-radius:15px;background:linear-gradient(115deg,#263a5b,#192941);color:#f2f6ff;font-size:13px;font-weight:700;letter-spacing:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+ .menu-toggle-icon{font-size:21px;line-height:1;color:#aebeff}
+ .menu-chevron{font-size:18px;color:#aebeff;transition:transform .2s}
+ .sidebar.menu-open .menu-chevron{transform:rotate(180deg)}
+ .nav{display:none;position:absolute;right:12px;left:12px;bottom:calc(100% + 10px);width:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:11px;border:1px solid rgba(155,177,215,.24);border-radius:20px;background:linear-gradient(145deg,rgba(31,48,75,.99),rgba(17,29,48,.99));box-shadow:0 18px 48px rgba(4,12,25,.38);backdrop-filter:blur(20px);max-height:min(65dvh,430px);overflow-y:auto;overscroll-behavior:contain}
+ .sidebar.menu-open .nav{display:grid}
+ .nav button{min-height:53px;width:100%;margin:0;padding:9px 10px;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;border:1px solid rgba(173,190,220,.1);border-radius:13px;background:rgba(255,255,255,.045);color:#d2dced;text-align:right;white-space:normal}
+ .nav button .ico{width:25px;flex:0 0 25px;font-size:19px;text-align:center;color:#aebeff}
+ .nav button span:last-child{font-size:11px;line-height:1.6;white-space:normal}
+ .nav button.active{background:linear-gradient(120deg,#405a86,#34486d);border-color:rgba(175,195,255,.24);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+ .nav button.active .ico{color:#fff}
+}
+@media(min-width:701px){.mobile-menu-toggle{display:none}}
+
 </style>
 </head>
 <body>
@@ -154,6 +174,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.app{di
 <aside class="sidebar">
  <div class="brand"><div class="brandmark">◈</div><div><b>مدیریت هوشمند فروشگاه</b><small>پنل یکپارچه کسب‌وکار</small></div></div>
  <div class="nav-label">منوی اصلی</div>
+ <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-expanded="false"><span class="menu-toggle-icon">☷</span><span>منوی بخش‌ها</span><span class="menu-chevron">⌃</span></button>
  <nav class="nav">
   <button class="active" data-page="dashboard"><span class="ico">▦</span><span>داشبورد</span></button>
   <button data-page="orders"><span class="ico">▤</span><span>سفارش و خدمات</span></button>
@@ -293,7 +314,9 @@ async function load(){try{const x=JSON.parse(localStorage.getItem(KEY));mergeSta
 function save(){const snapshot=JSON.stringify(data);let localOK=true;try{localStorage.setItem(KEY,snapshot);localStorage.setItem(KEY+'_time',String(Date.now()))}catch(e){localOK=false;console.error('Local save failed',e)}writeIndexedState().then(()=>{const el=$('storageStatus');if(el)el.textContent='ذخیره شد · روی دستگاه';}).catch(e=>{const el=$('storageStatus');if(el)el.textContent='خطا در ذخیره‌سازی؛ فوراً پشتیبان بگیر';console.error('IndexedDB save failed',e)});refresh();const el=$('storageStatus');if(el)el.textContent=localOK?'در حال ذخیره روی دستگاه…':'در حال ذخیره در پایگاه داده محلی…'}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));$('pageTitle').textContent=({dashboard:'داشبورد',orders:'مدیریت سفارش و خدمات',invoices:'فاکتورساز هوشمند',accounts:'حسابداری',reports:'گزارش‌های مالی',finance:'ماشین‌حساب مالی',archive:'بایگانی اطلاعات',settings:'تنظیمات و پشتیبان‌گیری'})[id];if(id==='invoices')renderInvoices();if(id==='reports')renderReports();if(id==='accounts')renderTransactions();if(id==='archive')renderArchive()}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{showPage(b.dataset.page);document.querySelector('.sidebar')?.classList.remove('menu-open');$('mobileMenuToggle')?.setAttribute('aria-expanded','false')});
+$('mobileMenuToggle')?.addEventListener('click',()=>{const side=document.querySelector('.sidebar'),open=side.classList.toggle('menu-open');$('mobileMenuToggle').setAttribute('aria-expanded',String(open))});
+document.addEventListener('click',e=>{const side=document.querySelector('.sidebar');if(side?.classList.contains('menu-open')&&!side.contains(e.target)){side.classList.remove('menu-open');$('mobileMenuToggle')?.setAttribute('aria-expanded','false')}});
 function calcFinance(){
  const p=Math.max(0,Number($('loanPrincipal').value)||0),annual=Math.max(0,Number($('loanRate').value)||0),n=Math.floor(Number($('loanMonths').value)||0);
  if(p>0&&n>0){const r=annual/1200,factor=r===0?1:Math.pow(1+r,n),installment=r===0?p/n:p*(r*factor)/(factor-1),total=installment*n;$('loanInstallment').textContent=money(installment)+' '+data.settings.currency;$('loanTotal').textContent=money(total)+' '+data.settings.currency;$('loanInterest').textContent=money(Math.max(0,total-p))+' '+data.settings.currency}
